@@ -46,7 +46,10 @@ class APIService {
 	var notificationDelegate: NetworkNotificationDelegate?
 	
 	var baseURL = "https://api.xs2a.com/jsonp"
-	
+
+	/// Identifies this SDK and its version towards the backend. Has to be bumped with every release.
+	static let version = "ios_sdk_2.3.4"
+
 	/**
 	 - Parameters:
 	  - wizardSessionKey: the Wizard Session Key used for the instance of the session
@@ -60,9 +63,59 @@ class APIService {
 	internal func cancelTask() {
 		netServiceInstance.cancelTask()
 	}
-	
+
+	/**
+	 Derives the URL of the telemetry endpoint, which sits next to the `jsonp` endpoint.
+	 For example `https://api.xs2a.com/jsonp` becomes `https://api.xs2a.com/event`.
+	*/
+	static func eventEndpoint(forBaseURL baseURL: String) -> String? {
+		guard var components = URLComponents(string: baseURL) else {
+			return nil
+		}
+
+		let parentPath = components.path.split(separator: "/", omittingEmptySubsequences: true).dropLast()
+
+		components.path = "/" + (parentPath.map(String.init) + ["event"]).joined(separator: "/")
+		components.query = nil
+		components.fragment = nil
+
+		return components.string
+	}
+
+	/// Sends a telemetry message to the backend. Fire and forget, runs off the main thread,
+	/// because the encryption of every event is comparatively expensive.
+	func sendEvent(_ message: String) {
+		guard let endpoint = APIService.eventEndpoint(forBaseURL: baseURL) else {
+			return
+		}
+
+		DispatchQueue.global(qos: .utility).async {
+			self.netServiceInstance.sendEvent(message: message, endpoint: endpoint)
+		}
+	}
+
+	/// Reports the callbacks the backend executes in the js-api, which is where it learns about
+	/// errors, steps and the end of the session.
+	private func trackCallbacks(of result: JSON) {
+		let telemetry = XS2A.shared.telemetry
+		let callback = result["callback"].string ?? ""
+
+		// The js-api executes the error callback before all others.
+		if result["error"].string != nil {
+			telemetry.log(.callbackExec("error", 3))
+		}
+
+		if !callback.isEmpty {
+			telemetry.log(.callbackExec(callback, result["callbackParams"].array?.count ?? 0))
+		}
+
+		XS2A.shared.telemetryState = callback.isEmpty ? (result["step"].string ?? "") : callback
+	}
+
 	/// Function for handling the response from the post method
 	private func responseHandler(result: JSON, completion: @escaping (APIResponseType) -> Void) {
+		trackCallbacks(of: result)
+
 		if result["callback"] == "finish" {
 			/// Session is finished
 			/// Check if callbackParams are provided (only the case for XS2A.API with sync_mode = shared)
@@ -118,7 +171,7 @@ class APIService {
 	/// Function for making the initial call to the XS2A backend
 	func initCall(completion: @escaping (APIResponseType) -> Void) {
 		var payload: [String:Any] = [
-			"version": "ios_sdk_2.3.4",
+			"version": APIService.version,
 			"client": "ios_sdk",
 		]
 		
@@ -225,6 +278,8 @@ class APIService {
 					case .success(let data):
 						completion(JSON(data), nil)
 					case .failure(let error):
+						// The js-api executes its error callback with status and statusText.
+						XS2A.shared.telemetry.log(.callbackExec("error", 2))
 						completion(nil, error)
 					}
 				}

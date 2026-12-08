@@ -112,6 +112,9 @@ class TextLine: UIViewController, FormLine, ExposableFormElement, NotificationDe
 	func shouldBeginEditing() -> Bool {
 		if self.autocompleteAction?.isEmpty == false {
 			/// This TextLine is to be autocompleted
+			/// The field itself never becomes first responder, so the focus has to be reported here.
+			XS2A.shared.telemetry.log(.inputFocus(name))
+
 			let autocompleteVC = AutocompleteView(
 				countryId: actionDelegate?.getCountryId() ?? "DE",
 				label: self.label,

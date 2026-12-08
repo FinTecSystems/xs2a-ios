@@ -54,7 +54,15 @@ class ParagraphLine: UIViewController, FormLine, OpenLinkDelegate {
 	
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		
+
+		/// Counterpart of the `INFO_SHOWN` / `WARNING_SHOWN` / `ERROR_SHOWN` events of the js-api
+		switch severity {
+		case .error: XS2A.shared.telemetry.log(.errorShown())
+		case .warning: XS2A.shared.telemetry.log(.warningShown())
+		case .info: XS2A.shared.telemetry.log(.infoShown())
+		default: break
+		}
+
 		/// Style the paragraph according to its severity
 		switch severity {
 		case .error:

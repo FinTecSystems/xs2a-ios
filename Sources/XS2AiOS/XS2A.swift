@@ -12,6 +12,12 @@ public class XS2A {
 	let apiService: APIService
 	var backButtonIsPresent: Bool = false
 
+	/// Sends telemetry events of this session to the backend.
+	var telemetry: Telemetry
+
+	/// Current state of the session for the telemetry, equals the callback or step of the last response.
+	var telemetryState = ""
+
 	public var currentStep: WizardStep? {
 		didSet {
 			XS2A.shared.configuration.onStepChanged(currentStep)
@@ -28,8 +34,10 @@ public class XS2A {
 		self.configuration = configuration
 		self.styleProvider = styleProvider
 		self.loadingStateProvider = loadingStateProvider
-		self.apiService = APIService(wizardSessionKey: configuration.wizardSessionKey, baseURL: configuration.baseURL)
-		
+		let apiService = APIService(wizardSessionKey: configuration.wizardSessionKey, baseURL: configuration.baseURL)
+		self.apiService = apiService
+		self.telemetry = Telemetry(sessionKey: configuration.wizardSessionKey) { apiService.sendEvent($0) }
+
 		self.currentStep = nil
 		self.keychain = Keychain(service: "\(String(describing: Bundle.main.bundleIdentifier))_XS2A")
 	}

@@ -9,6 +9,9 @@ class Textfield: XS2ATextfield, UITextFieldDelegate {
 	let insets = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 15)
 
 	func setupStyling() {
+		/// Only user input triggers this, not setting the text programmatically (e.g. autofill)
+		self.addTarget(self, action: #selector(valueChangedByUser), for: .editingChanged)
+
 		self.clipsToBounds = true
 		self.tintColor = XS2A.shared.styleProvider.tintColor
 		self.backgroundColor = XS2A.shared.styleProvider.inputBackgroundColor
@@ -51,7 +54,23 @@ class Textfield: XS2ATextfield, UITextFieldDelegate {
 		setupStyling()
 	}
 	
+	/// Only the first change of a field is reported, like the `{ once: true }` listener of the js-api.
+	private var inputGivenReported = false
+
+	@objc private func valueChangedByUser() {
+		guard !inputGivenReported, let name = telemetryName else {
+			return
+		}
+
+		inputGivenReported = true
+		XS2A.shared.telemetry.log(.inputGiven(name))
+	}
+
 	func textFieldDidBeginEditing(_ textField: UITextField) {
+		if let name = telemetryName {
+			XS2A.shared.telemetry.log(.inputFocus(name))
+		}
+
 		if self.layer.borderWidth != XS2A.shared.styleProvider.inputBorderWidthActive ||
 			self.layer.borderColor != XS2A.shared.styleProvider.tintColor.cgColor {
 			self.layer.borderColor = XS2A.shared.styleProvider.tintColor.cgColor

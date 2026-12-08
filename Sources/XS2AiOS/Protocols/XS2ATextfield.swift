@@ -2,6 +2,12 @@ import UIKit
 class XS2ATextfield: UITextField {
 	var parentDelegate: TextfieldParentDelegate?
 
+	/// Name of the form line this field belongs to. Used to attribute telemetry events,
+	/// nil for fields that do not belong to a named form line.
+	var telemetryName: String? {
+		(parentDelegate as? TelemetryNamedFormLine)?.name
+	}
+
 	func styleTextfield(style: TextFieldStyles) {
 		switch style {
 		case .error:

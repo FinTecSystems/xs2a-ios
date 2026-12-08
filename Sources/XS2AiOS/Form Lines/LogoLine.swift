@@ -18,7 +18,10 @@ class LogoLine: UIViewController, FormLine {
 		alert.addAction(
 			UIAlertAction(
 				title: Strings.Alert.close,
-				style: .cancel
+				style: .cancel,
+				handler: { _ in
+					XS2A.shared.telemetry.log(.closeAlertClicked())
+				}
 			)
 		)
 		
@@ -35,6 +38,7 @@ class LogoLine: UIViewController, FormLine {
 			)
 		)
 
+		XS2A.shared.telemetry.log(.alertShown("tooltipLightbox"))
 		self.present(alert, animated: true, completion: nil)
 	}
 

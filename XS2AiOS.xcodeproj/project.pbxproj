@@ -23,6 +23,7 @@
 		A49C310023031A035189995C /* SelectLineSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883E5B36D79BF2E69A7A5719 /* SelectLineSnapshotTests.swift */; };
 		AA0000112E000000000AA001 /* XS2AiOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000012E000000000AA001 /* XS2AiOSTests.swift */; };
 		AA0000122E000000000AA001 /* HelpersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022E000000000AA001 /* HelpersTests.swift */; };
+		AB1E00042E000000000AB104 /* TelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1E00032E000000000AB103 /* TelemetryTests.swift */; };
 		AA0000132E000000000AA001 /* UIColorExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000032E000000000AA001 /* UIColorExtensionTests.swift */; };
 		AA0000142E000000000AA001 /* ConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000042E000000000AA001 /* ConfigurationTests.swift */; };
 		AA0000152E000000000AA001 /* XS2AResultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000052E000000000AA001 /* XS2AResultTests.swift */; };
@@ -72,6 +73,7 @@
 		DC68481F278EDA5200A5054F /* BundleFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6847EC278EDA5200A5054F /* BundleFinder.swift */; };
 		DC684821278EDA5200A5054F /* Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6847EE278EDA5200A5054F /* Helpers.swift */; };
 		DC684823278EDA5200A5054F /* ResponseDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6847F0278EDA5200A5054F /* ResponseDecoder.swift */; };
+		AB1E00022E000000000AB102 /* Telemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1E00012E000000000AB101 /* Telemetry.swift */; };
 		DC684824278EDA5200A5054F /* WebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6847F1278EDA5200A5054F /* WebViewController.swift */; };
 		DC684825278EDA5200A5054F /* AutocompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6847F2278EDA5200A5054F /* AutocompleteView.swift */; };
 		DC684826278EDA5200A5054F /* Font.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6847F3278EDA5200A5054F /* Font.swift */; };
@@ -132,6 +134,7 @@
 		A5CBD1C4F33DE15DB74FC093 /* PasswordLineSnapshotTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PasswordLineSnapshotTests.swift; sourceTree = "<group>"; };
 		AA0000012E000000000AA001 /* XS2AiOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XS2AiOSTests.swift; sourceTree = "<group>"; };
 		AA0000022E000000000AA001 /* HelpersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpersTests.swift; sourceTree = "<group>"; };
+		AB1E00032E000000000AB103 /* TelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryTests.swift; sourceTree = "<group>"; };
 		AA0000032E000000000AA001 /* UIColorExtensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIColorExtensionTests.swift; sourceTree = "<group>"; };
 		AA0000042E000000000AA001 /* ConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigurationTests.swift; sourceTree = "<group>"; };
 		AA0000052E000000000AA001 /* XS2AResultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XS2AResultTests.swift; sourceTree = "<group>"; };
@@ -185,6 +188,7 @@
 		DC6847EC278EDA5200A5054F /* BundleFinder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BundleFinder.swift; sourceTree = "<group>"; };
 		DC6847EE278EDA5200A5054F /* Helpers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Helpers.swift; sourceTree = "<group>"; };
 		DC6847F0278EDA5200A5054F /* ResponseDecoder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ResponseDecoder.swift; sourceTree = "<group>"; };
+		AB1E00012E000000000AB101 /* Telemetry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Telemetry.swift; sourceTree = "<group>"; };
 		DC6847F1278EDA5200A5054F /* WebViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>"; };
 		DC6847F2278EDA5200A5054F /* AutocompleteView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutocompleteView.swift; sourceTree = "<group>"; };
 		DC6847F3278EDA5200A5054F /* Font.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Font.swift; sourceTree = "<group>"; };
@@ -262,6 +266,7 @@
 			children = (
 				AA0000012E000000000AA001 /* XS2AiOSTests.swift */,
 				AA0000022E000000000AA001 /* HelpersTests.swift */,
+				AB1E00032E000000000AB103 /* TelemetryTests.swift */,
 				AA0000032E000000000AA001 /* UIColorExtensionTests.swift */,
 				AA0000042E000000000AA001 /* ConfigurationTests.swift */,
 				AA0000052E000000000AA001 /* XS2AResultTests.swift */,
@@ -402,6 +407,7 @@
 				DC6847EC278EDA5200A5054F /* BundleFinder.swift */,
 				DC6847EE278EDA5200A5054F /* Helpers.swift */,
 				DC6847F0278EDA5200A5054F /* ResponseDecoder.swift */,
+				AB1E00012E000000000AB101 /* Telemetry.swift */,
 				DC6847F1278EDA5200A5054F /* WebViewController.swift */,
 				DC6847F2278EDA5200A5054F /* AutocompleteView.swift */,
 				DC6847F3278EDA5200A5054F /* Font.swift */,
@@ -637,6 +643,7 @@
 			files = (
 				AA0000112E000000000AA001 /* XS2AiOSTests.swift in Sources */,
 				AA0000122E000000000AA001 /* HelpersTests.swift in Sources */,
+				AB1E00042E000000000AB104 /* TelemetryTests.swift in Sources */,
 				AA0000132E000000000AA001 /* UIColorExtensionTests.swift in Sources */,
 				AA0000142E000000000AA001 /* ConfigurationTests.swift in Sources */,
 				AA0000152E000000000AA001 /* XS2AResultTests.swift in Sources */,
@@ -694,6 +701,7 @@
 				DC68482E278EDA5200A5054F /* WizardStep.swift in Sources */,
 				DC684828278EDA5200A5054F /* UIColorExtension.swift in Sources */,
 				DC684823278EDA5200A5054F /* ResponseDecoder.swift in Sources */,
+				AB1E00022E000000000AB102 /* Telemetry.swift in Sources */,
 				DC684811278EDA5200A5054F /* CheckboxLine.swift in Sources */,
 				DC684806278EDA5200A5054F /* TextLine.swift in Sources */,
 				DC684826278EDA5200A5054F /* Font.swift in Sources */,

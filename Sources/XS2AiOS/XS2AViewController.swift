@@ -37,6 +37,9 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 	/// Boolean keeping track if network connection exists or not
 	private var networkConnected = true
 
+	/// Timestamp of the moment the device went offline, nil while online. Used for the telemetry.
+	private var wentOfflineTimestamp: String?
+
 	/// The top level view of this ViewController
 	/// It wraps all the other subviews and expands if necessary (e.g. keyboard open)
 	private lazy var scrollView: UIScrollView = {
@@ -177,10 +180,16 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 				
 				self.stackView.addCustomSpacing(CGFloat(12), after: initializedView)
 			}
-			
+
+			// Counterpart of `_execCallback('render')` and `RENDER` of the js-api.
+			XS2A.shared.telemetry.log(.callbackExec("render", 0))
+			XS2A.shared.telemetry.log(.render(XS2A.shared.telemetryState))
+
 			self.checkForStoredCredentials(payload: formElements) { prefilled in
 				if prefilled {
-					self.sendAction(actionType: .submit)
+					// Submitted without any user interaction, so it must not count as a click on the submit button.
+					XS2A.shared.telemetry.log(.generic("Auto-filled stored credentials."))
+					self.performAction(actionType: .submit, withLoadingIndicator: true, additionalPayload: [:])
 				}
 			}
 		}
@@ -303,6 +312,44 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 	   - additionalPayload: Sometimes the calling class will have additional payload to send
 	*/
 	func sendAction(actionType: XS2AButtonType, withLoadingIndicator: Bool = true, additionalPayload: Dictionary<String, Any>? = [:]) {
+		trackAction(actionType)
+		performAction(actionType: actionType, withLoadingIndicator: withLoadingIndicator, additionalPayload: additionalPayload)
+	}
+
+	/**
+	 Reports the action a user triggered to the telemetry, the counterpart of the click events
+	 (`SUBMIT_CLICKED`, `BACK_CLICKED`, ...) and `Submitting with action: ...` of the js-api.
+	 Actions that are not triggered by the user (autosubmit polling, ...) are not reported.
+	 `TAB_CLICKED` is reported by the `TabLine` itself.
+	*/
+	private func trackAction(_ actionType: XS2AButtonType) {
+		let telemetry = XS2A.shared.telemetry
+		let action: String
+
+		switch actionType {
+		case .submit:
+			telemetry.log(.submitClicked())
+			action = "submit"
+		case .back:
+			telemetry.log(.backClicked())
+			action = "back"
+		case .abort:
+			telemetry.log(.abortClicked())
+			action = "abort"
+		case .restart:
+			telemetry.log(.restartClicked())
+			action = "restart"
+		case .switch_login_tabs:
+			action = "switch-login-tabs"
+		default:
+			return
+		}
+
+		telemetry.log(.generic("Submitting with action: \(action)"))
+	}
+
+	/// Performs an action without reporting it as user action, see `sendAction`.
+	private func performAction(actionType: XS2AButtonType, withLoadingIndicator: Bool, additionalPayload: Dictionary<String, Any>?) {
 		if isBusy {
 			return
 		}
@@ -625,8 +672,11 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 			}
 			triggerHapticFeedback(style: .light)
 
+			XS2A.shared.telemetry.log(.autosubmitLinkClicked(payload))
 			self.sendAction(actionType: .linkAutosubmit, withLoadingIndicator: true, additionalPayload: payload)
 		} else if UIApplication.shared.canOpenURL(url) == true {
+			XS2A.shared.telemetry.log(.linkClicked(urlString))
+
 			let config = SFSafariViewController.Configuration()
 			config.barCollapsingEnabled = false
 			config.entersReaderIfAvailable = true
@@ -742,12 +792,15 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 				title: Strings.yes,
 				style: .cancel,
 				handler: { action in
+					XS2A.shared.telemetry.log(.abortClicked())
+
 					self.result = .failure(.userAborted)
 					self.dismissAndComplete();
 				}
 			)
 		)
-		
+
+		XS2A.shared.telemetry.log(.alertShown("confirm"))
 		self.present(alert, animated: true, completion: nil)
 	}
 	
@@ -781,7 +834,8 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 				}
 			)
 		)
-		
+
+		XS2A.shared.telemetry.log(.alertShown("confirm"))
 		self.present(alert, animated: true, completion: nil)
 	}
 	
@@ -793,6 +847,11 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 				if (!networkConnected) {
 					networkConnected = true
 					DispatchQueue.main.async {
+						if let wentOfflineTimestamp = self.wentOfflineTimestamp {
+							self.wentOfflineTimestamp = nil
+							XS2A.shared.telemetry.log(.connectionReset(wentOfflineTimestamp))
+						}
+
 						self.hideLoadingIndicator()
 						self.sendAction(actionType: .none, withLoadingIndicator: false, additionalPayload: nil)
 					}
@@ -800,7 +859,9 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 			} else {
 				if (networkConnected) {
 					networkConnected = false
+					let wentOfflineTimestamp = Telemetry.isoTimestamp(Date())
 					DispatchQueue.main.async {
+						self.wentOfflineTimestamp = wentOfflineTimestamp
 						self.showLoadingIndicator(title: Strings.OfflineNotice.title, message: "\(Strings.OfflineNotice.text)\n\n\n")
 						self.cancelNetworkTask()
 					}
@@ -812,8 +873,51 @@ public class XS2AViewController: UIViewController, UIAdaptivePresentationControl
 		networkMonitor.start(queue: queue)
 	}
 	
+	/// Reports the session start, the counterpart of the `INIT` event of the js-api.
+	private func trackInit() {
+		let configuration = XS2A.shared.configuration
+
+		XS2A.shared.telemetry.log(.initialized([
+			"client": "ios_sdk",
+			"version": APIService.version,
+			"configuration": [
+				"language": configuration.language.rawValue,
+				"enableBackButton": configuration.enableBackButton,
+				"withScrollView": configuration.withScrollView,
+				"showPasswordVisiblityToggle": configuration.showPasswordVisiblityToggle,
+				"redirectDeepLink": configuration.redirectDeepLink ?? NSNull()
+			] as [String: Any]
+		]))
+
+		if configuration.baseURL != "https://api.xs2a.com/jsonp" {
+			XS2A.shared.telemetry.log(.generic("Base URL changed to: \(configuration.baseURL)"))
+		}
+	}
+
+	/// Counterpart of the `visibilitychange` listener of the js-api.
+	@objc private func applicationDidEnterBackground() {
+		XS2A.shared.telemetry.log(.visibilityChanged(false))
+	}
+
+	@objc private func applicationWillEnterForeground() {
+		XS2A.shared.telemetry.log(.visibilityChanged(true))
+	}
+
+	/// The wizard is being torn down, which is the closest equivalent to the page being hidden.
+	public override func viewDidDisappear(_ animated: Bool) {
+		super.viewDidDisappear(animated)
+
+		if isBeingDismissed || isMovingFromParent || navigationController?.isBeingDismissed == true {
+			XS2A.shared.telemetry.log(.pagehide())
+		}
+	}
+
 	public override func viewDidLoad() {
 		super.viewDidLoad()
+
+		trackInit()
+		NotificationCenter.default.addObserver(self, selector: #selector(applicationDidEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
+		NotificationCenter.default.addObserver(self, selector: #selector(applicationWillEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
 
 		presentationController?.delegate = self
 		

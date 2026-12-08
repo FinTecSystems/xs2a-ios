@@ -74,6 +74,7 @@ class SelectLine: UIViewController, FormLine, ExposableFormElement, UIPickerView
         textfieldElement.inputView = pickerElement
         pickerElement.delegate = self
         pickerElement.dataSource = self
+        textfieldElement.addTarget(self, action: #selector(inputFocused), for: .editingDidBegin)
 
         /// In case we get a preselected value from the server, set the corresponding text
         if let selectedIndex = self.options.firstIndex(where: { $0.id == selectedElementId }) {
@@ -142,6 +143,10 @@ class SelectLine: UIViewController, FormLine, ExposableFormElement, UIPickerView
         return true // needed for Done button for VoiceOver users
     }
     
+    @objc private func inputFocused() {
+        XS2A.shared.telemetry.log(.inputFocus(name))
+    }
+
     func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
         if row == 0 {
             /// If the first row ("Choose ...") row was selected, roll to next row
@@ -149,6 +154,8 @@ class SelectLine: UIViewController, FormLine, ExposableFormElement, UIPickerView
 
             return
         }
+
+        XS2A.shared.telemetry.log(.inputGiven(name))
 
         textfieldElement.text = options[row].label as? String
         selectedElementId = options[row].id

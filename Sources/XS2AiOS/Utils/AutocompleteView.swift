@@ -201,6 +201,8 @@ class AutocompleteView: UIViewController, UITableViewDelegate, UITableViewDataSo
 	}
 	
 	func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+		XS2A.shared.telemetry.log(.autocompleteResultClicked(results[indexPath.row].value))
+
 		searchField.text = results[indexPath.row].value
 		self.view.endEditing(true)
 		notificationDelegate?.notifyWithSelectedBank(selectedBank: results[indexPath.row].value)

@@ -130,7 +130,8 @@ class CheckboxLine: UIViewController, FormLine, ExposableFormElement, PotentialL
 		view.superview?.endEditing(true)
 		triggerHapticFeedback(style: .light)
 		checked = !checked
-        
+		XS2A.shared.telemetry.log(.inputGiven(name))
+
         setCheckedAccessibilityValue()
 	}
 	

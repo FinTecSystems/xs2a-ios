@@ -18,10 +18,14 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKScriptMessage
 		guard let response = message.body as? String else { return }
 		
 		if (response == "done") {
+			XS2A.shared.telemetry.log(.redirectDoneReceived())
+
 			dismiss(animated: true) {
 				self.redirectActionDelegate?.sendAction(redirectActionType: .done)
 			}
 		} else {
+			XS2A.shared.telemetry.log(.redirectFailReceived())
+
 			dismiss(animated: true) {
 				self.redirectActionDelegate?.sendAction(redirectActionType: .abort)
 			}
@@ -75,6 +79,8 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKScriptMessage
 	func webView(_ webView: WKWebView, didReceiveServerRedirectForProvisionalNavigation navigation: WKNavigation!) {
 		if (self.webView!.url?.absoluteString == XS2A.shared.configuration.redirectDeepLink) {
 			self.webView!.stopLoading()
+			XS2A.shared.telemetry.log(.redirectDoneReceived())
+
 			dismiss(animated: true) {
 				self.redirectActionDelegate?.sendAction(redirectActionType: .done)
 			}
@@ -167,6 +173,15 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKScriptMessage
         navigationController?.view.accessibilityViewIsModal = true
 	}
     
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+
+        /// Covers every way of leaving the webview: the close button, swiping it away and the done/fail callbacks.
+        if isBeingDismissed || navigationController?.isBeingDismissed == true {
+            XS2A.shared.telemetry.log(.redirectTabClosed())
+        }
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
      

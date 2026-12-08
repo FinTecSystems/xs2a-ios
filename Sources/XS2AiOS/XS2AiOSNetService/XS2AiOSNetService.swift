@@ -48,6 +48,41 @@ public class XS2ANetService {
 		post(body: body, sessionKey: sessionKey, completion: completion)
 	}
 
+	// MARK: - Telemetry
+
+	/// Session used for telemetry events. Waits for connectivity, so events logged while offline
+	/// are delivered once the connection is back, instead of failing right away.
+	private static let eventSession: URLSession = {
+		let configuration = URLSessionConfiguration.default
+		configuration.waitsForConnectivity = true
+		configuration.timeoutIntervalForResource = 60
+
+		return URLSession(configuration: configuration)
+	}()
+
+	/// Sends a telemetry event to the `event` endpoint of the backend.
+	///
+	/// Equivalent of the image beacon `event?msg=<encrypted>` of the js-api.
+	/// Fire and forget: the response (a 1x1 gif) and any errors are ignored and the request is never retried.
+	/// Intentionally does not touch `task`, so `cancelTask()` never cancels an event.
+	///
+	/// - Parameters:
+	///   - message: The plaintext message, see `Telemetry.buildMessage`.
+	///   - endpoint: The URL of the `event` endpoint.
+	func sendEvent(message: String, endpoint: String) {
+		guard let encrypted = try? XS2ANetService.encryptData(stringToEncrypt: message),
+			  let encoded = encrypted.addingPercentEncoding(withAllowedCharacters: .alphanumerics),
+			  let url = URL(string: "\(endpoint)?msg=\(encoded)") else {
+			return
+		}
+
+		var request = URLRequest(url: url)
+		request.httpMethod = "GET"
+		request.timeoutInterval = 10
+
+		XS2ANetService.eventSession.dataTask(with: request) { _, _, _ in }.resume()
+	}
+
 	// MARK: - Private Networking
 
 	private func send(body: [String: Any], endpoint: String, sessionKey: String, completion: @escaping (Result<Data, Error>) -> Void) {

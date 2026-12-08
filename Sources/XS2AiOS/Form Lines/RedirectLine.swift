@@ -60,9 +60,12 @@ class RedirectLine: UIViewController, FormLine, WebViewNotificationDelegate {
 			return
 		}
 
+		XS2A.shared.telemetry.log(.generic("Opening redirect URL in the in-app WebView."))
+		XS2A.shared.telemetry.log(.redirectTabOpened())
+
 		let webview = WebViewController(url: urlToOpen)
 		webview.redirectActionDelegate = self
-		
+
 		/// We wrap the webview in a navigation controller so we can use its navigation bar for displaying the URL
 		let navigationController = UINavigationController(rootViewController: webview)
 		self.present(navigationController, animated: true, completion: nil)
@@ -73,6 +76,9 @@ class RedirectLine: UIViewController, FormLine, WebViewNotificationDelegate {
 			return
 		}
 		
+		XS2A.shared.telemetry.log(.generic("Opening redirect URL in the banking app."))
+		XS2A.shared.telemetry.log(.redirectTabOpened())
+
 		UIApplication.shared.open(urlToOpen, options: [:], completionHandler: nil)
 	}
 	
@@ -81,7 +87,8 @@ class RedirectLine: UIViewController, FormLine, WebViewNotificationDelegate {
 		view.superview?.endEditing(true)
 
 		triggerHapticFeedback(style: .light)
-		
+		XS2A.shared.telemetry.log(.redirectClicked())
+
 		let redirectFeatureEnabled = XS2A.shared.configuration.redirectDeepLink != nil
 		
 		if (redirectFeatureEnabled && urlSupportsAppFlow()) {
@@ -98,6 +105,8 @@ class RedirectLine: UIViewController, FormLine, WebViewNotificationDelegate {
 		decidedForBrowserCallback: @escaping () -> Void,
 		decidedForAppCallback: @escaping () -> Void
 	) {
+		XS2A.shared.telemetry.log(.alertShown("redirect"))
+
 		let alert = UIAlertController(
 			title: Strings.RedirectAppPrompt.title,
 			message: Strings.RedirectAppPrompt.message,

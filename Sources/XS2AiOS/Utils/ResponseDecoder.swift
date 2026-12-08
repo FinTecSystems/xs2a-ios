@@ -284,6 +284,7 @@ func decodeJSON(json: JSON, indexOffset: Int? = 0) -> [FormLine] {
 				}
 			} else {
 				print("unkown \(formElement["type"].stringValue)")
+				XS2A.shared.telemetry.log(.generic("Unknown type in _render(): \(formElement["type"].stringValue)"))
 			}
 		}
 	}

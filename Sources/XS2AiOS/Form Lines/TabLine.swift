@@ -38,6 +38,7 @@ class TabLine: UIViewController, FormLine {
 			"params": tabOptions[tabBtn.selectedSegmentIndex]
 		]
 
+		XS2A.shared.telemetry.log(.tabClicked(tabOptions[tabBtn.selectedSegmentIndex]))
 		actionDelegate?.sendAction(actionType: .switch_login_tabs, withLoadingIndicator: true, additionalPayload: payload)
 	}
 	

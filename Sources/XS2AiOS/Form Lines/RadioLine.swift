@@ -67,6 +67,7 @@ class RadioLine: UIViewController, FormLine, ExposableFormElement {
 		/// If the keyboard is still open, close it when a radio option is tapped
 		view.superview?.endEditing(true)
 		self.checked = sender.tag
+		XS2A.shared.telemetry.log(.inputGiven(name))
 		radioController.setSelectedButton(buttonSelected: radioController.buttonsArray[sender.tag])
         
         // update accessibilityValue for each button
