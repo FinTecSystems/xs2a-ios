@@ -42,6 +42,10 @@ class APIService {
 	public let wizardSessionKey: String
 	
 	private let netServiceInstance: XS2ANetService
+
+	/// Random integer in [100, 999], sent as `__xs2a_random` with every `jsonp` request of this session.
+	/// Same as the js-api, which picks one value per page load.
+	let random = Int.random(in: 100...999)
 	
 	var notificationDelegate: NetworkNotificationDelegate?
 	
@@ -270,7 +274,17 @@ class APIService {
 	}
 
 
+	/// Adds `__xs2a_random` to the body of a `jsonp` request. Not used for telemetry events.
+	func addRandom(to body: [String: Any]) -> [String: Any] {
+		var body = body
+		body["__xs2a_random"] = random
+
+		return body
+	}
+
 	func post(body: Dictionary<String, Any>, completion: @escaping (JSON?, Error?) -> Void) {
+		let body = addRandom(to: body)
+
 		DispatchQueue.global(qos: .userInitiated).async {
 			self.netServiceInstance.postCustom(body: body, endpoint: self.baseURL, sessionKey: self.wizardSessionKey) { result in
 				DispatchQueue.main.async {

@@ -9,6 +9,10 @@ import CommonCrypto
 import Foundation
 import Security
 
+#if canImport(CryptoKit)
+import CryptoKit
+#endif
+
 public enum XS2ANetError: Error {
 	case networkError
 }
@@ -128,42 +132,108 @@ public class XS2ANetService {
 		return request
 	}
 
-	// MARK: - Private Crypto
+	// MARK: - Crypto
 
-	private static func encryptData(stringToEncrypt: String) throws -> String {
-		let pw = try generatePassphrase()
+	/// Encrypts `stringToEncrypt` for the backend, see `Encryption::decryptAesGcm()` in xs2a-com.
+	///
+	/// Uses the "v2" format of the js-api on iOS 13 and later, and the legacy format on iOS 11 and 12,
+	/// where CryptoKit is not available. The backend accepts both.
+	static func encryptData(stringToEncrypt: String) throws -> String {
+		try encryptData(stringToEncrypt: stringToEncrypt, publicKey: try createPublicKey(spkiDerKey: backendPublicKeyDER()))
+	}
 
-		guard let publicKeyDER = Data(base64Encoded: publicKey, options: [.ignoreUnknownCharacters]),
-			  let pwData = pw.data(using: .utf8) else {
+	/// Same as `encryptData(stringToEncrypt:)`, but with a custom public key.
+	static func encryptData(stringToEncrypt: String, publicKey: SecKey) throws -> String {
+		#if canImport(CryptoKit)
+		if #available(iOS 13.0, macOS 10.15, *) {
+			return try encryptDataV2(stringToEncrypt: stringToEncrypt, publicKey: publicKey)
+		}
+		#endif
+
+		return try encryptDataLegacy(stringToEncrypt: stringToEncrypt, publicKey: publicKey)
+	}
+
+	private static func backendPublicKeyDER() throws -> Data {
+		guard let publicKeyDER = Data(base64Encoded: publicKey, options: [.ignoreUnknownCharacters]) else {
 			throw XS2ANetError.networkError
 		}
 
-		let cipherKey = try rsaEncrypt(data: pwData, spkiDerKey: publicKeyDER)
-		let crypted = try aesEncrypt(input: stringToEncrypt, passphrase: pw)
-
-		let keyHex = cipherKey.map { String(format: "%02x", $0) }.joined()
-		return "\(keyHex)::\(crypted)"
+		return publicKeyDER
 	}
 
-	/// Generates a cryptographically random 100-byte passphrase encoded as Base64.
+	/// Generates `count` cryptographically random bytes.
 	/// Uses SecRandomCopyBytes per Apple Docs:
 	/// https://developer.apple.com/documentation/security/1399291-secrandomcopybytes
-	private static func generatePassphrase() throws -> String {
-		var bytes = [UInt8](repeating: 0, count: 100)
+	private static func randomBytes(count: Int) throws -> [UInt8] {
+		var bytes = [UInt8](repeating: 0, count: count)
 		guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {
 			throw XS2ANetError.networkError
 		}
-		return Data(bytes).base64EncodedString()
+		return bytes
+	}
+
+	private static func hex(_ data: Data) -> String {
+		data.map { String(format: "%02x", $0) }.joined()
+	}
+
+	// MARK: - Crypto v2 (iOS 13+)
+
+	#if canImport(CryptoKit)
+	/// Encrypts `stringToEncrypt` in the "v2" format of the js-api:
+	/// `"v2" + hex(rsaOutput) + ":::" + base64(iv) + base64(ciphertext + tag)`.
+	///
+	/// The message is encrypted with AES-256-GCM (random key, random 12 byte IV, 128 bit tag, no AAD).
+	/// The key is wrapped with RSA-OAEP (SHA-256 for hash and MGF1) as its base64url representation
+	/// without padding.
+	@available(iOS 13.0, macOS 10.15, *)
+	static func encryptDataV2(stringToEncrypt: String, publicKey: SecKey) throws -> String {
+		let key = Data(try randomBytes(count: 32))
+		let iv = Data(try randomBytes(count: 12))
+
+		let sealedBox = try AES.GCM.seal(
+			Data(stringToEncrypt.utf8),
+			using: SymmetricKey(data: key),
+			nonce: try AES.GCM.Nonce(data: iv)
+		)
+
+		// The server expects the base64url representation of the key (as text) to be wrapped.
+		let base64UrlKey = key.base64EncodedString()
+			.replacingOccurrences(of: "+", with: "-")
+			.replacingOccurrences(of: "/", with: "_")
+			.replacingOccurrences(of: "=", with: "")
+
+		let wrappedKey = try rsaEncrypt(data: Data(base64UrlKey.utf8), publicKey: publicKey, algorithm: .rsaEncryptionOAEPSHA256)
+
+		return "v2\(hex(wrappedKey)):::\(iv.base64EncodedString())\((sealedBox.ciphertext + sealedBox.tag).base64EncodedString())"
+	}
+	#endif
+
+	// MARK: - Crypto legacy (iOS 11 and 12)
+
+	// TODO: Delete the legacy implementation once the deployment target reaches iOS 13.
+
+	/// Encrypts `stringToEncrypt` in the legacy format `<hexkey>::<salted base64>`:
+	/// AES-256-CBC with an OpenSSL compatible key derivation, and the passphrase wrapped with RSA-PKCS1.
+	/// Only used where CryptoKit is not available (iOS 11 and 12).
+	static func encryptDataLegacy(stringToEncrypt: String, publicKey: SecKey) throws -> String {
+		let pw = try generatePassphrase()
+
+		let cipherKey = try rsaEncrypt(data: Data(pw.utf8), publicKey: publicKey, algorithm: .rsaEncryptionPKCS1)
+		let crypted = try aesEncrypt(input: stringToEncrypt, passphrase: pw)
+
+		return "\(hex(cipherKey))::\(crypted)"
+	}
+
+	/// Generates a cryptographically random 100-byte passphrase encoded as Base64.
+	private static func generatePassphrase() throws -> String {
+		Data(try randomBytes(count: 100)).base64EncodedString()
 	}
 
 	/// Encrypts `input` with AES-256-CBC using an OpenSSL-compatible EVP_BytesToKey key derivation
 	/// (MD5-based, 3 rounds), producing the "Salted__" prefixed, base64-encoded output that the
 	/// server expects.
 	private static func aesEncrypt(input: String, passphrase: String) throws -> String {
-		var salt = [UInt8](repeating: 0, count: 8)
-		guard SecRandomCopyBytes(kSecRandomDefault, salt.count, &salt) == errSecSuccess else {
-			throw XS2ANetError.networkError
-		}
+		let salt = try randomBytes(count: 8)
 
 		let (key, iv) = evpBytesToKey(passphrase: passphrase, salt: salt)
 		let inputBytes = Array(input.utf8)
@@ -200,7 +270,7 @@ public class XS2ANetService {
 
 	/// OpenSSL EVP_BytesToKey equivalent: derives a 32-byte key and 16-byte IV from
 	/// a passphrase and salt using three rounds of MD5.
-	private static func evpBytesToKey(passphrase: String, salt: [UInt8]) -> (key: [UInt8], iv: [UInt8]) {
+	static func evpBytesToKey(passphrase: String, salt: [UInt8]) -> (key: [UInt8], iv: [UInt8]) {
 		let pass = Array(passphrase.utf8)
 		var dx = [UInt8]()
 		var di = [UInt8]()
@@ -224,8 +294,10 @@ public class XS2ANetService {
 		return (key: Array(dx[0..<32]), iv: Array(dx[32..<48]))
 	}
 
-	/// Encrypts `data` with RSA-PKCS1 using the given DER-encoded SubjectPublicKeyInfo key.
-	private static func rsaEncrypt(data: Data, spkiDerKey: Data) throws -> Data {
+	// MARK: - RSA
+
+	/// Creates a public key from a DER-encoded SubjectPublicKeyInfo.
+	static func createPublicKey(spkiDerKey: Data) throws -> SecKey {
 		guard let rsaKeyData = extractRSAPublicKey(from: spkiDerKey) else {
 			throw XS2ANetError.networkError
 		}
@@ -240,7 +312,13 @@ public class XS2ANetService {
 			throw XS2ANetError.networkError
 		}
 
-		guard let encrypted = SecKeyCreateEncryptedData(publicKey, .rsaEncryptionPKCS1, data as CFData, &error) else {
+		return publicKey
+	}
+
+	/// Encrypts `data` with RSA using the given padding `algorithm`.
+	private static func rsaEncrypt(data: Data, publicKey: SecKey, algorithm: SecKeyAlgorithm) throws -> Data {
+		var error: Unmanaged<CFError>?
+		guard let encrypted = SecKeyCreateEncryptedData(publicKey, algorithm, data as CFData, &error) else {
 			throw XS2ANetError.networkError
 		}
 

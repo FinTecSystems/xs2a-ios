@@ -24,6 +24,7 @@
 		AA0000112E000000000AA001 /* XS2AiOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000012E000000000AA001 /* XS2AiOSTests.swift */; };
 		AA0000122E000000000AA001 /* HelpersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022E000000000AA001 /* HelpersTests.swift */; };
 		AB1E00042E000000000AB104 /* TelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1E00032E000000000AB103 /* TelemetryTests.swift */; };
+		AB1E00062E000000000AB106 /* EncryptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1E00052E000000000AB105 /* EncryptionTests.swift */; };
 		AA0000132E000000000AA001 /* UIColorExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000032E000000000AA001 /* UIColorExtensionTests.swift */; };
 		AA0000142E000000000AA001 /* ConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000042E000000000AA001 /* ConfigurationTests.swift */; };
 		AA0000152E000000000AA001 /* XS2AResultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000052E000000000AA001 /* XS2AResultTests.swift */; };
@@ -135,6 +136,7 @@
 		AA0000012E000000000AA001 /* XS2AiOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XS2AiOSTests.swift; sourceTree = "<group>"; };
 		AA0000022E000000000AA001 /* HelpersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpersTests.swift; sourceTree = "<group>"; };
 		AB1E00032E000000000AB103 /* TelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryTests.swift; sourceTree = "<group>"; };
+		AB1E00052E000000000AB105 /* EncryptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptionTests.swift; sourceTree = "<group>"; };
 		AA0000032E000000000AA001 /* UIColorExtensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIColorExtensionTests.swift; sourceTree = "<group>"; };
 		AA0000042E000000000AA001 /* ConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigurationTests.swift; sourceTree = "<group>"; };
 		AA0000052E000000000AA001 /* XS2AResultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XS2AResultTests.swift; sourceTree = "<group>"; };
@@ -267,6 +269,7 @@
 				AA0000012E000000000AA001 /* XS2AiOSTests.swift */,
 				AA0000022E000000000AA001 /* HelpersTests.swift */,
 				AB1E00032E000000000AB103 /* TelemetryTests.swift */,
+				AB1E00052E000000000AB105 /* EncryptionTests.swift */,
 				AA0000032E000000000AA001 /* UIColorExtensionTests.swift */,
 				AA0000042E000000000AA001 /* ConfigurationTests.swift */,
 				AA0000052E000000000AA001 /* XS2AResultTests.swift */,
@@ -644,6 +647,7 @@
 				AA0000112E000000000AA001 /* XS2AiOSTests.swift in Sources */,
 				AA0000122E000000000AA001 /* HelpersTests.swift in Sources */,
 				AB1E00042E000000000AB104 /* TelemetryTests.swift in Sources */,
+				AB1E00062E000000000AB106 /* EncryptionTests.swift in Sources */,
 				AA0000132E000000000AA001 /* UIColorExtensionTests.swift in Sources */,
 				AA0000142E000000000AA001 /* ConfigurationTests.swift in Sources */,
 				AA0000152E000000000AA001 /* XS2AResultTests.swift in Sources */,
