@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `enableTelemetry` option in `XS2A.Configuration`. Telemetry events are only sent when it is `true`; the default is `false`.
+
 ### Changed
 
 - On iOS 13 and later, requests (`/jsonp`) and telemetry events (`/event`) are encrypted in the "v2" hybrid format of the js-api: AES-256-GCM for the payload, RSA-OAEP (SHA-256) for the wrapped key. The backend already accepts both formats.

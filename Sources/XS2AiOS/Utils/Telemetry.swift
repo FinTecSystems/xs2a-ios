@@ -130,22 +130,26 @@ final class Telemetry {
 	private let sessionKey: String
 	private let send: (String) -> Void
 	private let now: () -> Date
+	private let isEnabled: Bool
 
 	/**
 	 - Parameters:
 	   - sessionKey: The wizard session key, sent as `id` with every event.
+	   - isEnabled: If false, `log` does nothing. Telemetry is disabled by default in `XS2A.Configuration`.
 	   - now: The time source.
 	   - send: The transport, receives the plaintext message built by `buildMessage`.
 	*/
-	init(sessionKey: String, now: @escaping () -> Date = Date.init, send: @escaping (String) -> Void) {
+	init(sessionKey: String, isEnabled: Bool = true, now: @escaping () -> Date = Date.init, send: @escaping (String) -> Void) {
 		self.sessionKey = sessionKey
+		self.isEnabled = isEnabled
 		self.now = now
 		self.send = send
 	}
 
 	/// Logs the event. Failures are swallowed on purpose.
 	func log(_ event: XS2AEvent) {
-		guard let message = Telemetry.buildMessage(event: event, sessionKey: sessionKey, timestamp: now()) else {
+		guard isEnabled,
+			  let message = Telemetry.buildMessage(event: event, sessionKey: sessionKey, timestamp: now()) else {
 			return
 		}
 

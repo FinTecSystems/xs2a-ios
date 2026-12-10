@@ -36,7 +36,7 @@ public class XS2A {
 		self.loadingStateProvider = loadingStateProvider
 		let apiService = APIService(wizardSessionKey: configuration.wizardSessionKey, baseURL: configuration.baseURL)
 		self.apiService = apiService
-		self.telemetry = Telemetry(sessionKey: configuration.wizardSessionKey) { apiService.sendEvent($0) }
+		self.telemetry = Telemetry(sessionKey: configuration.wizardSessionKey, isEnabled: configuration.enableTelemetry) { apiService.sendEvent($0) }
 
 		self.currentStep = nil
 		self.keychain = Keychain(service: "\(String(describing: Bundle.main.bundleIdentifier))_XS2A")
@@ -93,6 +93,8 @@ extension XS2A {
 		var redirectDeepLink: String?
 		var withScrollView: Bool
 		var showPasswordVisiblityToggle: Bool
+		/// If true, the SDK reports usage events of the session to the XS2A backend. Disabled by default.
+		var enableTelemetry: Bool
 		
 		public init(
 			wizardSessionKey: String,
@@ -103,7 +105,8 @@ extension XS2A {
 			enableBackButton: Bool = true,
 			redirectDeepLink: String? = nil,
 			withScrollView: Bool = true,
-			showPasswordVisiblityToggle: Bool = true
+			showPasswordVisiblityToggle: Bool = true,
+			enableTelemetry: Bool = false
 		) {
 			self.wizardSessionKey = wizardSessionKey
 			self.permissionToStoreCredentials = false
@@ -114,6 +117,7 @@ extension XS2A {
 			self.redirectDeepLink = redirectDeepLink
 			self.withScrollView = withScrollView
 			self.showPasswordVisiblityToggle = showPasswordVisiblityToggle
+			self.enableTelemetry = enableTelemetry
 			
 			if let language = language {
 				self.language = language

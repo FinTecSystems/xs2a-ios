@@ -338,14 +338,21 @@ var linkStyle: LinkStyle /// (textColor, underlineColor and underlineStyle)
 
 ### Telemetry
 
-The SDK reports usage events of a session to the XS2A backend, the same way the web SDK does. They help us to analyze and debug sessions, e.g. which step was rendered, which button was pressed or which input was focused.
+The SDK can report usage events of a session to the XS2A backend, the same way the web SDK does. They help us to analyze and debug sessions, e.g. which step was rendered, which button was pressed or which input was focused.
+
+**Telemetry is disabled by default.** Nothing is sent unless you set `enableTelemetry` to `true`:
+
+```swift
+let config = XS2A.Configuration(
+  wizardSessionKey: "<your-session-key>",
+  enableTelemetry: true
+)
+```
 
 - Events are sent to the `event` endpoint next to the `baseURL` of the session and are encrypted like all other requests.
 - An event consists of its type, a timestamp, the session key and a few details, such as callback names, the **names** of inputs (never the values the user typed), the URLs of clicked links, the selected bank search result and the SDK version.
 - Sending is best effort. It never blocks or fails the wizard. Events that occur while the device is offline are delivered once it is back online, for up to a minute.
 - The backend decides whether events are stored (feature `wizard_event_logging`).
-
-> **TODO:** There is no way to disable telemetry yet. An opt-out, e.g. an `enableTelemetry` option in `XS2A.Configuration`, is planned.
 
 ### Encryption Export Compliance Information
 

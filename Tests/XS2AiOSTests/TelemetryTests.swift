@@ -144,6 +144,22 @@ final class TelemetryTests: XCTestCase {
         XCTAssertEqual(decode(messages[0])["ts"] as? Int, 42_000)
     }
 
+    func testLog_sendsNothingWhenDisabled() {
+        var messages: [String] = []
+        let telemetry = Telemetry(sessionKey: "session", isEnabled: false) {
+            messages.append($0)
+        }
+
+        telemetry.log(.restartClicked())
+
+        XCTAssertTrue(messages.isEmpty)
+    }
+
+    func testConfiguration_telemetryIsDisabledByDefault() {
+        XCTAssertFalse(XS2A.Configuration(wizardSessionKey: "test").enableTelemetry)
+        XCTAssertTrue(XS2A.Configuration(wizardSessionKey: "test", enableTelemetry: true).enableTelemetry)
+    }
+
     func testIsoTimestamp_matchesToISOString() {
         XCTAssertEqual(Telemetry.isoTimestamp(Date(timeIntervalSince1970: 1_700_000_000)), "2023-11-14T22:13:20.000Z")
         XCTAssertEqual(Telemetry.isoTimestamp(Date(timeIntervalSince1970: 0.123)), "1970-01-01T00:00:00.123Z")
