@@ -6,19 +6,16 @@ on:
     branches: [ "master", "develop" ]
     
 jobs:
-  cocoapods:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build using CocoaPods
-        run: pod lib lint XS2AiOS.podspec --allow-warnings
-
   swift-package-manager:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
       - name: Validate Swift Package Manager integration
-        run: swift package resolve
+        run: |
+          swift package resolve
+          swift build \
+            --triple "$(uname -m)-apple-ios15.0-simulator" \
+            --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)"
 
   xcode-build:
     runs-on: macos-latest
@@ -30,16 +27,10 @@ jobs:
             -project XS2AiOS.xcodeproj \
             -scheme xs2a-ios \
             -destination 'generic/platform=iOS Simulator' \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
-
-  carthage:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build using Carthage
-        run: carthage build --no-skip-current --use-xcframeworks --platform iOS
 
   unit-tests:
     runs-on: macos-latest
@@ -51,6 +42,7 @@ jobs:
             -project XS2AiOS.xcodeproj \
             -scheme xs2a-ios \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
@@ -68,6 +60,7 @@ jobs:
             -project XS2AiOS.xcodeproj \
             -scheme XS2AiOSSnapshotTests \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO

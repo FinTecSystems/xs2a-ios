@@ -80,12 +80,8 @@ public extension BundleLocatorProtocol {
 	 Computes the bundle to fetch resources from.
 	 - Note: This should never be called directly. Instead, call `resourcesBundle`.
 	 - Description:
-	 Places to check:
-	 1. Swift Package Manager bundle
-	 2. XS2AiOS.bundle (for manual static installations and framework-less Cocoapods)
-	 3. XS2AiOS.framework/XS2AiOS.bundle (for framework-based Cocoapods)
-	 4. XS2AiOS.framework (for Carthage, manual dynamic installations)
-	 5. main bundle (for people dragging all our files into their project)
+	 Checks the Swift package resource bundle first, then the bundles used by
+	 the Xcode project.
 	 */
 	static func computeResourcesBundle() -> Bundle {
 		var ourBundle: Bundle?

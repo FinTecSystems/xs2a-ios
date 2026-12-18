@@ -6,7 +6,7 @@ let package = Package(
 	name: "XS2AiOS",
 	defaultLocalization: "de",
 	platforms: [
-		.iOS(.v11)
+		.iOS(.v12)
 	],
 	products: [
 		.library(
@@ -23,6 +23,7 @@ let package = Package(
 		.target(
 			name: "XS2AiOS",
 			dependencies: ["SwiftyJSON", "NVActivityIndicatorView", "KeychainAccess"],
+			exclude: ["XS2AiOSNetService/README.md"],
 			resources: [
 				.process("Resources")
 			]
