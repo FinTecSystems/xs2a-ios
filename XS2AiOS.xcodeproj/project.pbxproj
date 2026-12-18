@@ -143,7 +143,6 @@
 		C934083C2E0BE85600DC7477 /* XS2AiOSNetService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XS2AiOSNetService.swift; sourceTree = "<group>"; };
 		C93408512E0BE8AD00DC7477 /* XS2AResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XS2AResult.swift; sourceTree = "<group>"; };
 		C9368DBB2E31170E006D7FF8 /* SubTextContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubTextContainer.swift; sourceTree = "<group>"; };
-		DC43DDCF2795801200FCE9A1 /* XS2AiOSNetService.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = XS2AiOSNetService.xcframework; path = Carthage/Build/XS2AiOSNetService.xcframework; sourceTree = "<group>"; };
 		DC5228E0281C175300B607C7 /* TriggerTextfield.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TriggerTextfield.swift; sourceTree = "<group>"; };
 		DC5228E2281C178D00B607C7 /* XS2ATextfield.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XS2ATextfield.swift; sourceTree = "<group>"; };
 		DC6847B7278EDA2400A5054F /* XS2AiOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = XS2AiOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -291,7 +290,6 @@
 		DC43DDC02795725E00FCE9A1 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				DC43DDCF2795801200FCE9A1 /* XS2AiOSNetService.xcframework */,
 				43908DE52AF1D43B9C639791 /* iOS */,
 			);
 			name = Frameworks;

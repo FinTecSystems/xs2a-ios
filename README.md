@@ -5,8 +5,6 @@
 ![Platform](https://img.shields.io/badge/platform-iOS-F89572.svg)
 ![Languages](https://img.shields.io/badge/languages-swift-F89572.svg)
 ![Swift Package Manager](https://img.shields.io/badge/SPM-supported-F89572.svg)
-![Cocoapods](https://img.shields.io/cocoapods/v/XS2AiOS?color=F89572&logo=FinTecSystems&logoColor=F89572)
-[![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-F89572.svg?style=flat)](https://github.com/Carthage/Carthage)
 
 
 This iOS SDK allows for the integration of XS2A into native iOS apps.
@@ -24,11 +22,7 @@ A demo screencast of the test bank login flow can be found [here](https://demo.x
 
 - iOS >= 12.0
 
-### Estimated Binary Size
-
-When measured with [cocoapods-size](https://github.com/google/cocoapods-size), the reported combined size added is ~1,87 Megabytes (for version 1.1.4).
-
-### Swift Package Manager (Preferred)
+### Swift Package Manager
 Use Xcode's `File -> Swift Packages -> Add Package Dependency` (Xcode 12) or `File -> Add Packages...` (Xcode 13) to add this package.
 Use the URL of this repository for this:
 
@@ -36,26 +30,6 @@ Use the URL of this repository for this:
 https://github.com/FinTecSystems/xs2a-ios
 ```
 
-### Cocoapods
-Include the pod in your Podfile:
-
-```
-pod "XS2AiOS"
-```
-
-Then run `pod install`. In some cases you might have to run `pod install --repo-update`.
-
-### Carthage
-In case you want to integrate the module as XCFramework via Carthage, add the following lines to your Cartfile:
-
-```
-github "FinTecSystems/xs2a-ios"
-github "ninjaprox/NVActivityIndicatorView" ~> 5.2.0
-github "SwiftyJSON/SwiftyJSON" ~> 5.0.2
-github "kishikawakatsumi/KeychainAccess" ~> 4.2.2
-```
-
-Then run `carthage update --use-xcframeworks --platform iOS` and drag the resulting XCFrameworks into your Xcode projects' framework section.
 ## Usage
 ```swift
 import XS2AiOS
